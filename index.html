@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalana Travels | Premium Sri Lanka Tours</title>
+    
+    <!-- Google Fonts: Playfair Display (Premium Headers) & Poppins (Clean Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons (CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            /* Palette */
+            --primary-blue: #006994;
+            --deep-ocean: #00334e;
+            --sunset-orange: #ff8c42;
+            --gold-accent: #d4af37;
+            
+            /* Light Mode Defaults */
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #6c757d;
+            --border-color: #e9ecef;
+            --shadow: 0 10px 30px rgba(0, 51, 78, 0.1);
+            
+            /* Layout */
+            --nav-height: 80px;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Mode Override */
+        body.dark-mode {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --primary-blue: #0ea5e9; /* Brighter for dark mode */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-main);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* --- UTILITIES --- */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .section-padding { padding: 80px 0; }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--deep-ocean));
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 105, 148, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--sunset-orange), #ff6b6b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 140, 66, 0.3);
+        }
+
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        
+        /* Ripple Effect */
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn:active::after { width: 300px; height: 300px; }
+
+        /* --- LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-body);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-color);
+            border-top: 5px solid var(--sunset-orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            z-index: 1000;
+            transition: var(--transition);
+            padding: 15px 0;
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .navbar.scrolled {
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .logo span { color: var(--sunset-orange); }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--sunset-orange);
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .nav-actions { display: flex; gap: 15px; align-items: center; }
+
+        .theme-toggle, .lang-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .theme-toggle:hover, .lang-toggle:hover { background: var(--border-color); }
+
+        /* Mobile Menu */
+        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -2;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+        }
+        .hero-bg.active { opacity: 1; }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,51,78,0.8));
+            z-index: -1;
+        }
+
+        .hero-content { z-index: 1; max-width: 800px; padding: 20px; }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.3s backwards;
+        }
+        .hero-btns { animation: fadeInUp 1s ease 0.6s backwards; }
+        .hero-btns .btn { margin: 10px; }
+
+        /* --- TRIP PLANNER (FILTER) --- */
+        .planner-section {
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+        }
+        .planner-card {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .form-control, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: inherit;
+        }
+        .form-control:focus { outline: 2px solid var(--primary-blue); border-color: transparent; }
+
+        /* --- DESTINATIONS GRID --- */
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .dest-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            position: relative;
+        }
+        .dest-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .dest-img-wrap {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        .dest-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .dest-card:hover .dest-img-wrap img { transform: scale(1.1); }
+        
+        .dest-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--sunset-orange);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .dest-content { padding: 20px; }
+        .dest-title { font-size: 1.2rem; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .dest-price { color: var(--primary-blue); font-weight: 700; }
+        .dest-meta { display: flex; gap: 15px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; }
+        
+        /* --- PACKAGES --- */
+        .package-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            gap: 15px;
+        }
+        .toggle-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--primary-blue);
+            border-radius: 20px;
+            background: transparent;
+            color: var(--primary-blue);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .toggle-btn.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .package-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+        .package-card.featured {
+            border: 2px solid var(--sunset-orange);
+            transform: scale(1.05);
+            z-index: 2;
+        }
+        .package-card:hover { box-shadow: var(--shadow); }
+        .pkg-name { font-size: 1.5rem; margin-bottom: 10px; }
+        .pkg-price { font-size: 2.5rem; color: var(--primary-blue); font-weight: 700; margin: 20px 0; }
+        .pkg-price span { font-size: 1rem; color: var(--text-muted); font-weight: 400; }
+        .pkg-features li { margin: 15px 0; color: var(--text-muted); }
+        .pkg-features i { color: var(--gold-accent); margin-right: 10px; }
+
+        /* --- SERVICES & BLOG --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+        .service-item {
+            text-align: center;
+            padding: 30px;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .service-item:hover { border-color: var(--sunset-orange); transform: translateY(-5px); }
+        .service-icon {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .blog-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .blog-img { height: 200px; object-fit: cover; width: 100%; }
+        .blog-content { padding: 20px; }
+        .blog-tag { color: var(--sunset-orange); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+
+        /* --- REVIEWS --- */
+        .review-slider {
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .review-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .review-item {
+            min-width: 100%;
+            padding: 0 20px;
+        }
+        .stars { color: var(--gold-accent); margin-bottom: 15px; }
+        .review-text { font-style: italic; margin-bottom: 20px; font-size: 1.1rem; }
+        .review-author { font-weight: 700; color: var(--primary-blue); }
+        .review-controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .control-btn {
+            background: var(--border-color);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .control-btn:hover { background: var(--primary-blue); color: white; }
+
+        /* --- FAQ --- */
+        .accordion-item {
+            background: var(--bg-card);
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .accordion-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            background: var(--bg-card);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 20px;
+            background: var(--bg-body);
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 200px;
+            padding: 20px;
+        }
+        .accordion-item.active .accordion-header i { transform: rotate(180deg); }
+
+        /* --- CONTACT --- */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        .map-container iframe { width: 100%; height: 100%; min-height: 300px; border-radius: 8px; }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--deep-ocean);
+            color: white;
+            padding: 60px 0 20px;
+            margin-top: 80px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-col h4 { color: var(--sunset-orange); margin-bottom: 20px; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a:hover { color: var(--sunset-orange); }
+        .social-links { display: flex; gap: 15px; margin-top: 20px; }
+        .social-links a {
+            width: 35px; height: 35px;
+            background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        .social-links a:hover { background: var(--sunset-orange); }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        
+        .modal-content {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: var(--border-radius);
+            position: relative;
+            padding: 30px;
+            animation: slideUp 0.3s;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .modal-body img { width: 100%; border-radius: 8px; margin-bottom: 20px; height: 250px; object-fit: cover; }
+
+        /* --- TOAST --- */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 3000; }
+        .toast {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 15px 25px;
+            margin-top: 10px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-left: 5px solid var(--sunset-orange);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.3s forwards;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .fade-in-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+        .fade-in-scroll.visible { opacity: 1; transform: translateY(0); }
+
+        /* Back to top */
+        #back-to-top {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--sunset-orange); color: white;
+            width: 50px; height: 50px; border-radius: 50%;
+            display: none; justify-content: center; align-items: center;
+            cursor: pointer; z-index: 999; box-shadow: var(--shadow);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links {
+                position: fixed; top: var(--nav-height); left: 0; width: 100%;
+                background: var(--bg-card); flex-direction: column; padding: 30px;
+                box-shadow: 0 10px 10px rgba(0,0,0,0.1); clip-path: circle(0% at 100% 0);
+                transition: clip-path 0.5s ease-in-out;
+            }
+            .nav-links.active { clip-path: circle(150% at 100% 0); }
+            .hamburger { display: block; }
+            .package-card.featured { transform: scale(1); }
+            .contact-wrapper { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <h3 style="font-family: 'Playfair Display', serif;">Kalana Travels</h3>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">Kalana <span>Travels</span></a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#destinations" class="nav-link">Destinations</a></li>
+                <li><a href="#packages" class="nav-link">Packages</a></li>
+                <li><a href="#hotels" class="nav-link">Hotels</a></li>
+                <li><a href="#reviews" class="nav-link">Reviews</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+                <li><a href="#contact" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.9rem;">Book Now</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="lang-toggle" aria-label="Toggle Language" onclick="showToast('Language switched to Sinhala')">EN</button>
+                <button class="theme-toggle" id="theme-btn" aria-label="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+                <div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="home">
+        <!-- Background Images for Slider -->
+        <div class="hero-bg active" style="background-image: url('https://picsum.photos/seed/sigiriya/1920/1080');"></div>
+        <div class="hero-bg" style="background-image: url('https://picsum.photos/seed/ella/1920/1080');"></div>
+        <div class="hero-bg" style="background-image: url('https://picsum.photos/seed/mirissa/1920/1080');"></div>
+        
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Discover the Beauty of Sri Lanka</h1>
+            <p>Experience beaches, mountains, wildlife, and culture with the island's premium travel partner.</p>
+            <div class="hero-btns">
+                <a href="#destinations" class="btn btn-primary">Explore Destinations</a>
+                <a href="#contact" class="btn btn-secondary">Plan My Trip</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Trip Planner Filter -->
+    <section class="container planner-section fade-in-scroll">
+        <div class="planner-card">
+            <div class="form-group">
+                <label>Destination</label>
+                <select id="filter-dest">
+                    <option value="all">All Places</option>
+                    <option value="Sigiriya">Sigiriya</option>
+                    <option value="Ella">Ella</option>
+                    <option value="Galle">Galle</option>
+                    <option value="Kandy">Kandy</option>
+                    <option value="Mirissa">Mirissa</option>
+                    <option value="Yala">Yala</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Budget Range</label>
+                <select id="filter-budget">
+                    <option value="all">Any Budget</option>
+                    <option value="budget">Budget ($)</option>
+                    <option value="standard">Standard ($$)</option>
+                    <option value="luxury">Luxury ($$$)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Travel Type</label>
+                <select id="filter-type">
+                    <option value="all">All Types</option>
+                    <option value="Nature">Nature</option>
+                    <option value="Culture">Culture</option>
+                    <option value="Beach">Beach</option>
+                    <option value="Adventure">Adventure</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="filterDestinations()">Find Trips</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinations Section -->
+    <section id="destinations" class="section-padding container">
+        <div class="section-header">
+            <h2>Top Sri Lankan Destinations</h2>
+            <p>From the ancient rocks of Sigiriya to the sandy beaches of Mirissa.</p>
+        </div>
+        <div class="destinations-grid" id="dest-grid">
+            <!-- Cards injected by JS -->
+        </div>
+    </section>
+
+    <!-- Packages Section -->
+    <section id="packages" class="section-padding" style="background-color: var(--bg-body);">
+        <div class="container">
+            <div class="section-header">
+                <h2>Curated Tour Packages</h2>
+                <p>Hassle-free travel with itineraries designed for you.</p>
+            </div>
+            
+            <div class="package-toggle">
+                <button class="toggle-btn active" onclick="setPackageView('per-person')">Per Person</button>
+                <button class="toggle-btn" onclick="setPackageView('per-group')">Per Group</button>
+            </div>
+
+            <div class="destinations-grid"> <!-- Reusing grid layout -->
+                <!-- Budget -->
+                <div class="package-card fade-in-scroll">
+                    <h3 class="pkg-name">Backpacker Special</h3>
+                    <p class="pkg-price" data-person="450" data-group="1200">$450 <span>/ person</span></p>
+                    <ul class="pkg-features">
+                        <li><i class="fas fa-check"></i> 7 Days Round Tour</li>
+                        <li><i class="fas fa-check"></i> Budget Hostels</li>
+                        <li><i class="fas fa-check"></i> Transport Included</li>
+                        <li><i class="fas fa-check"></i> Guide Services</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openBooking('Backpacker Special')">Book Now</button>
+                </div>
+                
+                <!-- Standard -->
+                <div class="package-card featured fade-in-scroll">
+                    <div style="position:absolute; top:0; left:50%; transform:translate(-50%, -50%); background:var(--sunset-orange); padding:5px 15px; border-radius:20px; color:white; font-size:0.8rem;">Most Popular</div>
+                    <h3 class="pkg-name">Cultural & Hill Country</h3>
+                    <p class="pkg-price" data-person="850" data-group="2200">$850 <span>/ person</span></p>
+                    <ul class="pkg-features">
+                        <li><i class="fas fa-check"></i> 10 Days Tour</li>
+                        <li><i class="fas fa-check"></i> 3-Star Hotels</li>
+                        <li><i class="fas fa-check"></i> AC Vehicle</li>
+                        <li><i class="fas fa-check"></i> Entrance Tickets</li>
+                    </ul>
+                    <button class="btn btn-secondary" onclick="openBooking('Cultural & Hill Country')">Book Now</button>
+                </div>
+
+                <!-- Luxury -->
+                <div class="package-card fade-in-scroll">
+                    <h3 class="pkg-name">Luxury Escape</h3>
+                    <p class="pkg-price" data-person="1500" data-group="4500">$1500 <span>/ person</span></p>
+                    <ul class="pkg-features">
+                        <li><i class="fas fa-check"></i> 14 Days Tour</li>
+                        <li><i class="fas fa-check"></i> 5-Star Resorts</li>
+                        <li><i class="fas fa-check"></i> Private Chauffeur</li>
+                        <li><i class="fas fa-check"></i> Fine Dining & Spa</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openBooking('Luxury Escape')">Book Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hotels Preview -->
+    <section id="hotels" class="section-padding container">
+        <div class="section-header">
+            <h2>Featured Hotels</h2>
+            <p>Handpicked stays for comfort and luxury.</p>
+        </div>
+        <div class="destinations-grid">
+            <div class="dest-card">
+                <div class="dest-img-wrap">
+                    <img src="https://picsum.photos/seed/hotel1/400/300" alt="Hotel">
+                    <span class="dest-badge">Galle</span>
+                </div>
+                <div class="dest-content">
+                    <h3>The Jetwing</h3>
+                    <div class="stars" style="font-size:0.8rem; margin-bottom:5px;">★★★★★</div>
+                    <p style="font-size:0.9rem; color:var(--text-muted);">Luxury boutique hotel facing the Indian Ocean.</p>
+                </div>
+            </div>
+            <div class="dest-card">
+                <div class="dest-img-wrap">
+                    <img src="https://picsum.photos/seed/hotel2/400/300" alt="Hotel">
+                    <span class="dest-badge">Ella</span>
+                </div>
+                <div class="dest-content">
+                    <h3>98 Acres Resort</h3>
+                    <div class="stars" style="font-size:0.8rem; margin-bottom:5px;">★★★★★</div>
+                    <p style="font-size:0.9rem; color:var(--text-muted);">Eco-friendly villas with stunning mountain views.</p>
+                </div>
+            </div>
+            <div class="dest-card">
+                <div class="dest-img-wrap">
+                    <img src="https://picsum.photos/seed/hotel3/400/300" alt="Hotel">
+                    <span class="dest-badge">Kandy</span>
+                </div>
+                <div class="dest-content">
+                    <h3>Kandy House</h3>
+                    <div class="stars" style="font-size:0.8rem; margin-bottom:5px;">★★★★☆</div>
+                    <p style="font-size:0.9rem; color:var(--text-muted);">A colonial-era boutique hotel near the Temple of Tooth.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section-padding container">
+        <div class="services-grid">
+            <div class="service-item fade-in-scroll">
+                <i class="fas fa-passport service-icon"></i>
+                <h4>Visa Assistance</h4>
+                <p style="font-size:0.9rem; color:var(--text-muted);">ETA processing and support.</p>
+            </div>
+            <div class="service-item fade-in-scroll">
+                <i class="fas fa-car service-icon"></i>
+                <h4>Airport Pickup</h4>
+                <p style="font-size:0.9rem; color:var(--text-muted);">24/7 Transfer services.</p>
+            </div>
+            <div class="service-item fade-in-scroll">
+                <i class="fas fa-user-tie service-icon"></i>
+                <h4>Expert Guides</h4>
+                <p style="font-size:0.9rem; color:var(--text-muted);">Licensed chauffeur guides.</p>
+            </div>
+            <div class="service-item fade-in-scroll">
+                <i class="fas fa-shield-alt service-icon"></i>
+                <h4>Travel Insurance</h4>
+                <p style="font-size:0.9rem; color:var(--text-muted);">Comprehensive coverage plans.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews -->
+    <section id="reviews" class="section-padding" style="background-color: var(--bg-body);">
+        <div class="container">
+            <div class="section-header">
+                <h2>Traveler Reviews</h2>
+                <p>What our clients say about their Sri Lankan journey.</p>
+            </div>
+
+            <div class="review-slider fade-in-scroll">
+                <div class="review-track" id="review-track">
+                    <!-- Reviews injected by JS -->
+                </div>
+                <div class="review-controls">
+                    <button class="control-btn" onclick="moveSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="control-btn" onclick="moveSlide(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div style="max-width: 600px; margin: 40px auto 0; text-align: center;">
+                <h4 style="margin-bottom: 15px;">Leave a Review</h4>
+                <form id="review-form" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                    <input type="text" id="review-name" placeholder="Your Name" class="form-control" style="flex: 1; min-width: 200px;" required>
+                    <select id="review-rating" class="form-control" style="width: 100px;">
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                    </select>
+                </form>
+                <textarea id="review-text" class="form-control" style="margin-top: 10px; width: 100%;" placeholder="Share your experience..." required></textarea>
+                <button class="btn btn-primary" style="margin-top: 10px;" onclick="addReview()">Submit Review</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-padding container">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    What is the best time to visit Sri Lanka?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Sri Lanka is a year-round destination. The best time depends on the coast: visit the West and South coasts from November to April, and the East coast from May to September.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Do I need a visa?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Most travelers need an ETA (Electronic Travel Authorization). We can assist you with the application process to ensure a smooth entry.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Is it safe to travel?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Yes, Sri Lanka is generally very safe for tourists. We prioritize your safety with experienced guides and secure transportation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section-padding" style="background-color: var(--bg-body);">
+        <div class="container">
+            <div class="section-header">
+                <h2>Start Your Journey</h2>
+                <p>Contact us to customize your Sri Lanka trip.</p>
+            </div>
+            <div class="contact-wrapper fade-in-scroll">
+                <form id="contact-form" onsubmit="handleContact(event)">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message / Trip Details</label>
+                        <textarea class="form-control" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Send Inquiry</button>
+                    <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center;">
+                        <a href="#" class="btn" style="border: 1px solid #25D366; color: #25D366;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                        <a href="#" class="btn" style="border: 1px solid var(--primary-blue); color: var(--primary-blue);"><i class="fas fa-envelope"></i> Email</a>
+                    </div>
+                </form>
+                <div class="map-container">
+                    <!-- Placeholder Map Image using API would go here, using semantic placeholder -->
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d253392.6775683795!2d79.80120264761965!3d6.922025399999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae253d10f7a8329%3A0x5136319200647855!2sColombo%2C%20Sri%20Lanka!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="#" class="logo" style="color: white; margin-bottom: 20px; display:block;">Kalana <span>Travels</span></a>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">Your trusted partner for exploring the miracle island. Custom tours, luxury transport, and unforgettable memories.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#destinations">Destinations</a></li>
+                        <li><a href="#packages">Tour Packages</a></li>
+                        <li><a href="#blog">Travel Blog</a></li>
+                        <li><a href="#contact">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> Colombo, Sri Lanka</li>
+                        <li><i class="fas fa-phone"></i> +94 77 123 4567</li>
+                        <li><i class="fas fa-envelope"></i> info@kalanatravels.lk</li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem; color: rgba(255,255,255,0.5);">
+                &copy; 2023 Kalana Travels. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button id="back-to-top" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></button>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Modals -->
+    <!-- Destination Detail Modal -->
+    <div class="modal-overlay" id="dest-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('dest-modal')">&times;</span>
+            <div id="dest-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('booking-modal')">&times;</span>
+            <div class="modal-body">
+                <h2 style="color: var(--primary-blue); margin-bottom: 10px;">Book Your Trip</h2>
+                <p id="booking-item-name" style="margin-bottom: 20px; font-weight: bold; color: var(--text-muted);"></p>
+                <form onsubmit="handleBooking(event)">
+                    <div class="form-group">
+                        <label>Travel Date</label>
+                        <input type="date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Travelers</label>
+                        <input type="number" min="1" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Requests</label>
+                        <textarea class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-secondary" style="width: 100%;">Confirm Inquiry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const destinations = [
+            { id: 1, name: "Sigiriya", type: "Culture", budget: "standard", price: "$50", img: "https://picsum.photos/seed/sigiriya/400/300", desc: "Ancient rock fortress and palace ruins.", best: "Jan to Apr", acts: "Climbing the rock, Museum visit" },
+            { id: 2, name: "Ella", type: "Nature", budget: "budget", price: "$30", img: "https://picsum.photos/seed/ella/400/300", desc: "Small town in the Badulla District, famous for its views.", best: "Dec to Feb", acts: "Nine Arch Bridge, Ella Rock hike" },
+            { id: 3, name: "Galle", type: "Culture", budget: "luxury", price: "$80", img: "https://picsum.photos/seed/galle/400/300", desc: "City known for Galle Fort, the fortified old city.", best: "Nov to Mar", acts: "Fort walking tour, Shopping" },
+            { id: 4, name: "Mirissa", type: "Beach", budget: "standard", price: "$60", img: "https://picsum.photos/seed/mirissa/400/300", desc: "A small town on the south coast of Sri Lanka.", best: "Nov to Apr", acts: "Whale watching, Surfing" },
+            { id: 5, name: "Kandy", type: "Culture", budget: "standard", price: "$45", img: "https://picsum.photos/seed/kandy/400/300", desc: "Home to the Temple of the Tooth Relic.", best: "Dec to Apr", acts: "Temple visit, Cultural dance" },
+            { id: 6, name: "Yala", type: "Adventure", budget: "luxury", price: "$120", img: "https://picsum.photos/seed/yala/400/300", desc: "Most visited and second-largest national park.", best: "Feb to Jun", acts: "Safari, Leopard spotting" },
+            { id: 7, name: "Nuwara Eliya", type: "Nature", budget: "standard", price: "$55", img: "https://picsum.photos/seed/nuwaraeliya/400/300", desc: "Known as 'Little England' for its cool climate.", best: "Apr to Jun", acts: "Tea plantations, Golf" },
+            { id: 8, name: "Arugam Bay", type: "Adventure", budget: "budget", price: "$35", img: "https://picsum.photos/seed/arugam/400/300", desc: "A bay on the Indian Ocean, surfers' paradise.", best: "May to Sep", acts: "Surfing, Beach parties" },
+            { id: 9, name: "Trincomalee", type: "Beach", budget: "budget", price: "$40", img: "https://picsum.photos/seed/trinco/400/300", desc: "Known for its beaches and blue whales.", best: "May to Oct", acts: "Snorkeling, Pigeon Island" },
+        ];
+
+        let reviews = JSON.parse(localStorage.getItem('kalanaReviews')) || [
+            { name: "Sarah J.", rating: 5, text: "The best trip of my life! Kalana Travels organized everything perfectly." },
+            { name: "Mark T.", rating: 4, text: "Great guides and beautiful hotels. Will definitely come back." },
+            { name: "Priya K.", rating: 5, text: "Authentic Sri Lankan experience. Highly recommended." }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const loader = document.getElementById('loader');
+        const navbar = document.getElementById('navbar');
+        const themeBtn = document.getElementById('theme-btn');
+        const destGrid = document.getElementById('dest-grid');
+        const reviewTrack = document.getElementById('review-track');
+        const backToTop = document.getElementById('back-to-top');
+        
+        // --- INIT ---
+        window.addEventListener('load', () => {
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+            renderDestinations(destinations);
+            renderReviews();
+            
+            // Check Dark Mode pref
+            if(localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+
+        // --- HERO SLIDER ---
+        const heroBgs = document.querySelectorAll('.hero-bg');
+        let currentSlide = 0;
+        setInterval(() => {
+            heroBgs[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % heroBgs.length;
+            heroBgs[currentSlide].classList.add('active');
+        }, 5000);
+
+        // --- NAVBAR SCROLL ---
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+                backToTop.style.display = 'flex';
+            } else {
+                navbar.classList.remove('scrolled');
+                backToTop.style.display = 'none';
+            }
+        });
+
+        // --- MOBILE MENU ---
+        document.getElementById('hamburger').addEventListener('click', () => {
+            document.getElementById('nav-links').classList.toggle('active');
+        });
+
+        // --- DARK MODE ---
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        // --- DESTINATIONS RENDER & FILTER ---
+        function renderDestinations(data) {
+            destGrid.innerHTML = '';
+            data.forEach(dest => {
+                const card = document.createElement('div');
+                card.className = 'dest-card fade-in-scroll visible'; // Force visible for dynamic content
+                card.innerHTML = `
+                    <div class="dest-img-wrap">
+                        <img src="${dest.img}" alt="${dest.name}">
+                        <span class="dest-badge">${dest.type}</span>
+                    </div>
+                    <div class="dest-content">
+                        <div class="dest-title">
+                            <h4>${dest.name}</h4>
+                            <span class="dest-price">${dest.price}</span>
+                        </div>
+                        <p style="font-size:0.9rem; margin-bottom:15px; color:var(--text-muted);">${dest.desc}</p>
+                        <button class="btn btn-primary" style="width:100%; padding:8px;" onclick="openDestModal(${dest.id})">View Details</button>
+                    </div>
+                `;
+                destGrid.appendChild(card);
+            });
+        }
+
+        function filterDestinations() {
+            const type = document.getElementById('filter-type').value;
+            const budget = document.getElementById('filter-budget').value;
+            const destName = document.getElementById('filter-dest').value;
+
+            const filtered = destinations.filter(d => {
+                const matchType = type === 'all' || d.type === type;
+                const matchBudget = budget === 'all' || d.budget === budget;
+                const matchDest = destName === 'all' || d.name === destName;
+                return matchType && matchBudget && matchDest;
+            });
+
+            renderDestinations(filtered);
+            if(filtered.length === 0) {
+                destGrid.innerHTML = '<p style="grid-column: 1/-1; text-align:center;">No destinations match your criteria. Try different filters.</p>';
+            }
+        }
+
+        // --- MODALS ---
+        function openDestModal(id) {
+            const dest = destinations.find(d => d.id === id);
+            const modalBody = document.getElementById('dest-modal-body');
+            modalBody.innerHTML = `
+                <img src="${dest.img}" alt="${dest.name}">
+                <h2 style="color:var(--primary-blue); margin-bottom:10px;">${dest.name}</h2>
+                <div style="margin-bottom:15px;">
+                    <span style="background:var(--deep-ocean); color:white; padding:2px 8px; border-radius:4px; font-size:0.8rem;">${dest.budget.toUpperCase()}</span>
+                    <span style="color:var(--text-muted); margin-left:10px;"><i class="fas fa-tag"></i> ${dest.type}</span>
+                </div>
+                <p style="margin-bottom:20px;">${dest.desc}</p>
+                <div style="background:var(--bg-body); padding:15px; border-radius:8px;">
+                    <p><strong><i class="far fa-calendar-alt"></i> Best Time:</strong> ${dest.best}</p>
+                    <p><strong><i class="fas fa-hiking"></i> Top Activities:</strong> ${dest.acts}</p>
+                    <p><strong><i class="fas fa-wallet"></i> Starting from:</strong> ${dest.price} / day</p>
+                </div>
+            `;
+            document.getElementById('dest-modal').classList.add('active');
+        }
+
+        function openBooking(pkgName) {
+            document.getElementById('booking-item-name').textContent = "Booking: " + pkgName;
+            document.getElementById('booking-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+        // Close on ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        // --- PACKAGES LOGIC ---
+        function setPackageView(view) {
+            const btns = document.querySelectorAll('.toggle-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const prices = document.querySelectorAll('.pkg-price');
+            prices.forEach(p => {
+                const val = p.getAttribute(`data-${view}`);
+                const label = view === 'per-person' ? '/ person' : '/ group';
+                p.innerHTML = `$${val} <span>${label}</span>`;
+            });
+        }
+
+        // --- REVIEWS & LOCAL STORAGE ---
+        function renderReviews() {
+            reviewTrack.innerHTML = '';
+            reviews.forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'review-item';
+                let stars = '';
+                for(let i=0; i<r.rating; i++) stars += '<i class="fas fa-star"></i>';
+                
+                item.innerHTML = `
+                    <div class="stars">${stars}</div>
+                    <p class="review-text">"${r.text}"</p>
+                    <h5 class="review-author">- ${r.name}</h5>
+                `;
+                reviewTrack.appendChild(item);
+            });
+        }
+
+        let currentReviewIdx = 0;
+        function moveSlide(dir) {
+            const total = reviews.length;
+            currentReviewIdx = (currentReviewIdx + dir + total) % total;
+            reviewTrack.style.transform = `translateX(-${currentReviewIdx * 100}%)`;
+        }
+
+        function addReview() {
+            const name = document.getElementById('review-name').value;
+            const rating = document.getElementById('review-rating').value;
+            const text = document.getElementById('review-text').value;
+
+            if(name && text) {
+                reviews.push({ name, rating, text });
+                localStorage.setItem('kalanaReviews', JSON.stringify(reviews));
+                renderReviews();
+                // Clear form
+                document.getElementById('review-form').reset();
+                document.getElementById('review-text').value = '';
+                showToast("Review added successfully!");
+            } else {
+                showToast("Please fill in all fields");
+            }
+        }
+
+        // --- FAQ ACCORDION ---
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+            
+            // Close all
+            document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+            
+            // Toggle clicked
+            if (!isActive) item.classList.add('active');
+        }
+
+        // --- FORMS & TOAST ---
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function handleContact(e) {
+            e.preventDefault();
+            showToast("Message sent! We'll contact you soon.");
+            e.target.reset();
+        }
+
+        function handleBooking(e) {
+            e.preventDefault();
+            closeModal('booking-modal');
+            showToast("Booking inquiry received. We will confirm shortly.");
+            e.target.reset();
+        }
+
+        // --- SCROLL TO TOP ---
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- SCROLL ANIMATIONS OBSERVER ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-scroll').forEach(el => observer.observe(el));
+
+    </script>
+</body>
+</html>
